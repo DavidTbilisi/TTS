@@ -32,7 +32,7 @@ class TestVoiceMap:
 
     def test_voice_map_has_en(self):
         assert "en" in VOICE_MAP
-        assert "SoniaNeural" in VOICE_MAP["en"]
+        assert "HollieNeural" in VOICE_MAP["en"]
 
     def test_voice_map_invalid_language_returns_none(self):
         assert VOICE_MAP.get("fr") is None

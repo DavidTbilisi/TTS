@@ -26,7 +26,7 @@ def _file(tmp_path, name, data=b"\xff\xf3audio"):
 
 class TestKey:
     def test_stable(self):
-        assert cache_key("hi", "en-GB-SoniaNeural", None) == cache_key("hi", "en-GB-SoniaNeural", None)
+        assert cache_key("hi", "en-GB-HollieNeural", None) == cache_key("hi", "en-GB-HollieNeural", None)
 
     def test_none_prosody_equals_default(self):
         assert cache_key("hi", "v", None) == cache_key("hi", "v", ProsodyOpts())

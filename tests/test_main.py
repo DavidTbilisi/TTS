@@ -814,7 +814,7 @@ class TestExitCodes:
     def test_preview_failure_exits_1(self, capsys):
         with patch('TTS_ka.main._run_preview', new=AsyncMock(return_value=False)), \
              patch('TTS_ka.main.play_audio') as mplay:
-            assert _run_main(['--preview-voice', 'en-GB-SoniaNeural']) == 1
+            assert _run_main(['--preview-voice', 'en-GB-HollieNeural']) == 1
         mplay.assert_not_called()
         assert "Voice preview failed" in capsys.readouterr().err
 
@@ -852,8 +852,8 @@ class TestStudyFlag:
         assert 'rate' not in kwargs
 
     def test_voice_and_prosody_pass_through(self):
-        kwargs = self._launch(['--voice', 'en-GB-SoniaNeural', '--rate', '+20%', '--pitch', '+5Hz'])
-        assert kwargs['voice'] == 'en-GB-SoniaNeural'
+        kwargs = self._launch(['--voice', 'en-GB-HollieNeural', '--rate', '+20%', '--pitch', '+5Hz'])
+        assert kwargs['voice'] == 'en-GB-HollieNeural'
         assert kwargs['prosody'].rate == '+20%'
         assert kwargs['prosody'].pitch == '+5Hz'
 

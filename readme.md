@@ -162,7 +162,7 @@ Built-in defaults via `--lang`:
 | `ka` | `ka-GE-EkaNeural` | Georgian, female |
 | `ka-m` | `ka-GE-GiorgiNeural` | Georgian, male |
 | `ru` | `ru-RU-SvetlanaNeural` | Russian, female |
-| `en` | `en-GB-SoniaNeural` | British English, female |
+| `en` | `en-GB-HollieNeural` | British English, female |
 | `en-US` | `en-US-SteffanNeural` | American English, male |
 
 Override per-call with `--voice`. When `--voice` is given, `--lang` is inferred from the voice locale — pass both only if you want the parser to validate they agree (it errors on mismatch):

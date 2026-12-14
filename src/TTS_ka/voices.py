@@ -18,7 +18,7 @@ class Voice:
     lang: str          # short code (ka, ru, en) used by --lang
     locale: str        # full locale (en-GB, ka-GE, ...)
     gender: str        # "Female" | "Male"
-    display_name: str  # human-friendly, e.g. "Sonia"
+    display_name: str  # human-friendly, e.g. "Hollie"
 
 
 _VOICES: Tuple[Voice, ...] = (
@@ -31,8 +31,8 @@ _VOICES: Tuple[Voice, ...] = (
     Voice("ru-RU-DmitryNeural",    "ru", "ru-RU", "Male",   "Dmitry"),
 
     # English — UK
-    Voice("en-GB-SoniaNeural",     "en", "en-GB", "Female", "Sonia"),
-    Voice("en-GB-RyanNeural",      "en", "en-GB", "Male",   "Ryan"),
+    Voice("en-GB-HollieNeural",    "en", "en-GB", "Female", "Hollie"),
+    Voice("en-GB-OliverNeural",    "en", "en-GB", "Male",   "Oliver"),
 
     # English — US
     Voice("en-US-JennyNeural",     "en", "en-US", "Female", "Jenny"),
