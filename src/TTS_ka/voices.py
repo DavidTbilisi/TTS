@@ -35,6 +35,7 @@ _VOICES: Tuple[Voice, ...] = (
     Voice("en-GB-OliverNeural",    "en", "en-GB", "Male",   "Oliver"),
 
     # English — US
+    Voice("en-US-AvaNeural",       "en", "en-US", "Female", "Ava"),
     Voice("en-US-JennyNeural",     "en", "en-US", "Female", "Jenny"),
     Voice("en-US-AriaNeural",      "en", "en-US", "Female", "Aria"),
     Voice("en-US-GuyNeural",       "en", "en-US", "Male",   "Guy"),

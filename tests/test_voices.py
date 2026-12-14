@@ -37,7 +37,7 @@ class TestCatalog:
 
     def test_catalog_includes_existing_defaults(self):
         """The pre-existing three defaults must still be in the catalog."""
-        defaults = ("ka-GE-EkaNeural", "ru-RU-SvetlanaNeural", "en-GB-HollieNeural")
+        defaults = ("ka-GE-EkaNeural", "ru-RU-SvetlanaNeural", "en-US-AvaNeural")
         for d in defaults:
             assert voices.get_voice(d) is not None, d
 
@@ -166,4 +166,4 @@ class TestGeneratorVoiceOverride:
         assert await self._voice_used(tmp_path, "en-US-JennyNeural") == "en-US-JennyNeural"
 
     async def test_falls_back_to_voice_map_when_voice_none(self, tmp_path):
-        assert await self._voice_used(tmp_path, None) == "en-GB-HollieNeural"
+        assert await self._voice_used(tmp_path, None) == "en-US-AvaNeural"

@@ -146,7 +146,7 @@ python -m TTS_ka large.pdf --lang en --json -o out.mp3
 
 ### Voice catalog
 
-12 curated Edge neural voices across **ka / ru / en** (en covers GB, US and AU), listable from the CLI:
+13 curated Edge neural voices across **ka / ru / en** (en covers GB, US and AU), listable from the CLI:
 
 ```bash
 python -m TTS_ka --list-voices              # all
@@ -162,7 +162,7 @@ Built-in defaults via `--lang`:
 | `ka` | `ka-GE-EkaNeural` | Georgian, female |
 | `ka-m` | `ka-GE-GiorgiNeural` | Georgian, male |
 | `ru` | `ru-RU-SvetlanaNeural` | Russian, female |
-| `en` | `en-GB-HollieNeural` | British English, female |
+| `en` | `en-US-AvaNeural` | American English, female |
 | `en-US` | `en-US-SteffanNeural` | American English, male |
 
 Override per-call with `--voice`. When `--voice` is given, `--lang` is inferred from the voice locale — pass both only if you want the parser to validate they agree (it errors on mismatch):

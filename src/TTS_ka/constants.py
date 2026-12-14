@@ -5,7 +5,7 @@ VOICE_MAP = {
     'ka': 'ka-GE-EkaNeural',       # Georgian — female neural
     'ka-m': 'ka-GE-GiorgiNeural',  # Georgian — male neural
     'ru': 'ru-RU-SvetlanaNeural',  # Russian — high-quality female voice
-    'en': 'en-GB-HollieNeural',     # English — British neural voice
+    'en': 'en-US-AvaNeural',       # English — American neural voice
     'en-US': 'en-US-SteffanNeural',
 }
 
