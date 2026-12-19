@@ -98,6 +98,9 @@ class MpvIpc:
         self._dir: Optional[str] = None
         self._sock: Optional[socket.socket] = None
         self._write_lock = threading.Lock()
+        # Held while spawning and while closing. Reentrant: a signal handler may
+        # call close() on the thread that is already in it.
+        self._lifecycle = threading.RLock()
         self._next_id = 1
         self._replies: Dict[int, "Queue[Optional[Dict[str, Any]]]"] = {}
         self._state = threading.Condition()
@@ -132,19 +135,22 @@ class MpvIpc:
 
     def start(self, connect_timeout: float = CONNECT_TIMEOUT) -> None:
         """Spawn mpv and connect to its socket; raise ``MpvIpcError`` on failure."""
-        self._dir = tempfile.mkdtemp(prefix="ttska-mpv-")
-        sock_path = os.path.join(self._dir, "ipc.sock")
-        try:
-            self.process = subprocess.Popen(
-                self.argv(sock_path),
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True,  # own process group: see kill_process_group
-            )
-        except OSError as exc:
-            self._cleanup_dir()
-            raise MpvIpcError(f"could not start {self.player}: {exc}") from exc
+        with self._lifecycle:  # close() from another thread sees no mpv or all of it
+            if self._closed:
+                raise MpvIpcError("closed before mpv was started")
+            self._dir = tempfile.mkdtemp(prefix="ttska-mpv-")
+            sock_path = os.path.join(self._dir, "ipc.sock")
+            try:
+                self.process = subprocess.Popen(
+                    self.argv(sock_path),
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=True,  # own process group: see kill_process_group
+                )
+            except OSError as exc:
+                self._cleanup_dir()
+                raise MpvIpcError(f"could not start {self.player}: {exc}") from exc
 
         deadline = time.monotonic() + connect_timeout
         while True:
@@ -172,32 +178,39 @@ class MpvIpc:
             raise
 
     def close(self, quit: bool = True) -> None:
-        """Quit mpv (killing it if it lingers) and remove the socket dir. Idempotent."""
-        if self._closed:
-            return
-        self._closed = True
-        if quit and self._sock is not None:
-            try:
-                self.command("quit", timeout=0.5)
-            except MpvIpcError:
-                pass
-        proc = self.process
-        if proc is not None and proc.poll() is None:
-            try:
-                proc.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                kill_process_group(proc)
+        """Quit mpv (killing it if it lingers) and remove the socket dir. Idempotent.
+
+        Safe to call while another thread is in ``start`` (which then raises) or
+        ``close``: mpv is gone once this returns, so the process may exit.
+        """
+        with self._lifecycle:
+            if self._closed:
+                return
+            self._closed = True
+            asked = quit and self._sock is not None
+            if asked:
                 try:
-                    proc.wait(timeout=2)
-                except subprocess.TimeoutExpired:
+                    self.command("quit", timeout=0.5)
+                except MpvIpcError:
                     pass
-        sock, self._sock = self._sock, None
-        if sock is not None:
-            try:
-                sock.close()
-            except OSError:
-                pass
-        self._cleanup_dir()
+            proc = self.process
+            if proc is not None and proc.poll() is None:
+                try:
+                    # Not asked to quit (e.g. still starting): nothing to wait for.
+                    proc.wait(timeout=2 if asked else 0)
+                except subprocess.TimeoutExpired:
+                    kill_process_group(proc)
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        pass
+            sock, self._sock = self._sock, None
+            if sock is not None:
+                try:
+                    sock.close()
+                except OSError:
+                    pass
+            self._cleanup_dir()
 
     def _cleanup_dir(self) -> None:
         if self._dir:
