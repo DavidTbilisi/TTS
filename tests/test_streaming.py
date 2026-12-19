@@ -1272,6 +1272,29 @@ class TestPlayMpvIpc:
         assert player.playback_error == "mpv did not start playing within 10s"
         assert player._released is False
 
+    def test_stop_while_mpv_starts_closes_it_without_fallback(self):
+        """stop() must reach an mpv that has no IPC connection yet (it leaked before)."""
+        from TTS_ka.mpv_ipc import MpvIpcError
+
+        player = StreamingAudioPlayer(show_gui=False)
+        with patch("TTS_ka.streaming_player.MpvIpc") as mcls:
+            def start():
+                assert player.controllable is False
+                player.stop()
+                mcls.return_value.close.assert_called_once()
+                raise MpvIpcError("exited before opening its IPC socket")
+
+            mcls.return_value.start.side_effect = start
+            # True: handled, so the caller does not start a stdin-playlist mpv.
+            assert player._play_mpv_ipc("mpv") is True
+
+    def test_stop_before_mpv_starts_never_launches_it(self):
+        player = StreamingAudioPlayer(show_gui=False)
+        player.stop()
+        with patch("TTS_ka.streaming_player.MpvIpc") as mcls:
+            assert player._play_mpv_ipc("mpv") is True
+        mcls.return_value.start.assert_not_called()
+
     def test_unplayable_chunk_is_recorded_as_a_playback_error(self):
         player = StreamingAudioPlayer(show_gui=False)
         player._on_mpv_entry_error({"playlist_entry_id": 1, "file_error": "audio output initialization failed"})

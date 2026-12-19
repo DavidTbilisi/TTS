@@ -114,13 +114,24 @@ class _FakeMpv:
                 return
 
 
+class _NoSocket(_FakeMpv):
+    """mpv that was spawned but has not opened its IPC socket yet."""
+
+    spawned = threading.Event()
+
+    def __init__(self, argv, **kwargs):
+        super().__init__(["--input-ipc-server=" + argv[-1].split("=", 1)[1] + ".later"], **kwargs)
+        type(self).spawned.set()
+
+
 @pytest.fixture
 def fake_mpv(tmp_path, monkeypatch):
     # Keep the socket path short: AF_UNIX paths are limited to ~104 bytes.
     short = os.path.join("/tmp", f"ttska-t{os.getpid()}-{time.monotonic_ns() % 10**6}")
     os.makedirs(short)
     monkeypatch.setattr(mpv_ipc.tempfile, "tempdir", short)
-    _FakeMpv.instances = []
+    _FakeMpv.instances = _NoSocket.instances = []
+    _NoSocket.spawned.clear()
     with patch("TTS_ka.mpv_ipc.subprocess.Popen", _FakeMpv):
         yield _FakeMpv
     for inst in _FakeMpv.instances:
@@ -191,6 +202,54 @@ class TestLifecycle:
         mpv = _FakeMpv.instances[-1]
         assert getattr(mpv, "killed", False)
         assert ipc._dir is None
+
+    def test_close_during_start_kills_mpv_at_once(self, fake_mpv):
+        """A stop while mpv is still opening its socket must not leave it running."""
+        ipc = MpvIpc("mpv")
+        errors = []
+
+        def start():
+            try:
+                ipc.start(connect_timeout=5)
+            except MpvIpcError as exc:
+                errors.append(exc)
+
+        with patch("TTS_ka.mpv_ipc.subprocess.Popen", _NoSocket):
+            starter = threading.Thread(target=start, daemon=True)
+            starter.start()
+            assert _NoSocket.spawned.wait(3)
+            t0 = time.monotonic()
+            ipc.close()
+            assert time.monotonic() - t0 < 1  # nobody to ask to quit: no grace period
+            assert _FakeMpv.instances[-1].exited.is_set()
+            starter.join(3)
+        assert errors and ipc._dir is None
+
+    def test_close_before_start_never_spawns_mpv(self, fake_mpv):
+        ipc = MpvIpc("mpv")
+        ipc.close()
+        with pytest.raises(MpvIpcError, match="closed"):
+            ipc.start(connect_timeout=1)
+        assert _FakeMpv.instances == []
+
+    def test_second_close_waits_for_the_first(self, fake_mpv):
+        """The process may exit right after close() returns, so mpv must be gone by then."""
+        ipc, mpv = _started()
+        mpv.answer = False
+        entered = threading.Event()
+        real_wait = mpv.wait
+
+        def wait(timeout=None):
+            entered.set()
+            return real_wait(timeout)
+
+        mpv.wait = wait
+        first = threading.Thread(target=ipc.close, daemon=True)
+        first.start()
+        assert entered.wait(3)
+        ipc.close()
+        assert mpv.exited.is_set()
+        first.join(3)
 
     def test_dead_process_fails_fast(self, monkeypatch):
         class _Dead:

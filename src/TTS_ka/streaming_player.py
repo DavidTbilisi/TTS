@@ -201,6 +201,9 @@ class StreamingAudioPlayer:
         self._next_play_index: int = 0
         self._order_lock = threading.Lock()
         self._ipc: Optional[MpvIpc] = None
+        # Set before mpv is spawned, so stop() reaches one that is still starting
+        # (``_ipc`` is only set once it is connected and controllable).
+        self._launching: Optional[MpvIpc] = None
         self._stopped = False
         # Set once the player no longer needs any chunk file (e.g. mpv IPC saw
         # every chunk end), even if a GUI window is left open afterwards.
@@ -378,7 +381,7 @@ class StreamingAudioPlayer:
         except Empty:
             pass
         self.chunk_queue.put(None)  # unblock the worker
-        ipc = self._ipc
+        ipc = self._ipc or self._launching
         if ipc is not None:
             ipc.close()
         else:
@@ -734,9 +737,15 @@ class StreamingAudioPlayer:
         when mpv can't be reached, so the caller can fall back.
         """
         ipc = MpvIpc(player, on_error=self._on_mpv_entry_error)
+        self._launching = ipc
+        if self._stopped:
+            return True
         try:
             ipc.start()
         except MpvIpcError as exc:
+            self._launching = None
+            if self._stopped:
+                return True
             print(f"⚠️  mpv IPC unavailable ({exc}); using stdin playlist", file=sys.stderr)
             return False
         self._ipc = ipc
