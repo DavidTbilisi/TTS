@@ -37,6 +37,12 @@ def _no_chunk_cache(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_user_config(tmp_path, monkeypatch):
+    """The developer's ``~/.tts_config.json`` must not change CLI defaults under test."""
+    monkeypatch.setenv("TTS_KA_CONFIG", str(tmp_path / "no-user-config.json"))
+
+
+@pytest.fixture(autouse=True)
 def _no_desktop_notifications(monkeypatch):
     """CLI tests must not pop real notify-send bubbles; test_notify opts back in."""
     monkeypatch.setenv("TTS_KA_NOTIFY", "0")
