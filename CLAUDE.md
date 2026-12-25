@@ -80,7 +80,7 @@ Environment variables (see `readme.md`):
 | `rich_progress.py` | rich progress bar + `cprint` (stderr, so `--json` stdout stays clean) |
 | `completion.py` / `simple_help.py` | `--print-completion` scripts; `--help-full` text |
 | `native_hotkeys.py` / `windows_shell.py` | pynput global hotkeys (`[hotkeys]`); Explorer context-menu installer wrapper |
-| `constants.py` | `VOICE_MAP` (`ka`, `ka-m`, `ru`, `en`, `en-US`) — the single source of supported languages — plus stream/worker limits |
+| `constants.py` | `VOICE_MAP` (`ka`, `ka-m`, `ru`, `en`, `en-US`, `fr`) — the single source of supported languages — plus stream/worker limits |
 | `study_session.py` | Pure-logic timing model for study mode: binary-search word lookup over `List[WordEvent]`, chunk boundaries, WPM. No UI/audio deps. |
 | `study_player.py` | Tk + pygame synchronized RSVP+audio reader (study mode); excluded from coverage like `gui.py`. Launched from `main.py --study`. Requires the `[study]` extra. |
 | `quiz.py` | `QuizProvider` Protocol + `RuleBasedProvider` (zero-dep; `_generate_for_chunk` is intentionally a TODO slot) + `LLMQuizProvider` stub for future swap. |

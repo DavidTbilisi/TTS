@@ -15,7 +15,7 @@ from typing import Dict, List, Optional, Tuple
 @dataclass(frozen=True)
 class Voice:
     id: str
-    lang: str          # short code (ka, ru, en) used by --lang
+    lang: str          # short code (ka, ru, en, fr) used by --lang
     locale: str        # full locale (en-GB, ka-GE, ...)
     gender: str        # "Female" | "Male"
     display_name: str  # human-friendly, e.g. "Hollie"
@@ -29,6 +29,10 @@ _VOICES: Tuple[Voice, ...] = (
     # Russian
     Voice("ru-RU-SvetlanaNeural",  "ru", "ru-RU", "Female", "Svetlana"),
     Voice("ru-RU-DmitryNeural",    "ru", "ru-RU", "Male",   "Dmitry"),
+
+    # French
+    Voice("fr-FR-HenriNeural",     "fr", "fr-FR", "Male",   "Henri"),
+    Voice("fr-FR-DeniseNeural",    "fr", "fr-FR", "Female", "Denise"),
 
     # English — UK
     Voice("en-GB-HollieNeural",    "en", "en-GB", "Female", "Hollie"),
@@ -108,4 +112,5 @@ PREVIEW_PHRASE: Dict[str, str] = {
     "ka": "გამარჯობა, ეს არის ხმის ნიმუში.",
     "ru": "Здравствуйте, это образец голоса.",
     "en": "Hello, this is a voice sample.",
+    "fr": "Bonjour, ceci est un exemple de voix.",
 }

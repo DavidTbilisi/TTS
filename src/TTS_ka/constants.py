@@ -7,6 +7,7 @@ VOICE_MAP = {
     'ru': 'ru-RU-SvetlanaNeural',  # Russian — high-quality female voice
     'en': 'en-US-AvaNeural',       # English — American neural voice
     'en-US': 'en-US-SteffanNeural',
+    'fr': 'fr-FR-HenriNeural',     # French — male neural
 }
 
 # Audio generation

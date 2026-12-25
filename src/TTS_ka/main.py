@@ -33,9 +33,9 @@ def _print_welcome() -> None:
         print("Looks like your first run — verify your setup with: tts-ka --doctor")
         print()
         mark_first_run_done()
-    print("TTS_ka — text to speech for Georgian, Russian, and English.")
+    print("TTS_ka — text to speech for Georgian, Russian, English, and French.")
     print()
-    print("Languages:  en (English)   ru (Russian)   ka / ka-m (Georgian female/male)")
+    print("Languages:  en (English)   ru (Russian)   ka / ka-m (Georgian female/male)   fr (French)")
     print()
     print("Try:")
     print('  tts-ka "Hello world" -l en      Speak some text')
@@ -390,13 +390,13 @@ EXAMPLES:
   %(prog)s --version                               # Version and metadata
   %(prog)s --check-deps                            # ffmpeg, players, Python deps
 
-LANGUAGES: 🇬🇪 ka / ka-m (Georgian female/male) | 🇷🇺 ru | 🇬🇧 en
+LANGUAGES: 🇬🇪 ka / ka-m (Georgian female/male) | 🇷🇺 ru | 🇬🇧 en | 🇫🇷 fr
 CONFIG: %(prog)s --config PATH.json  |  env TTS_KA_CONFIG  |  {dc}
 For comprehensive help with examples: %(prog)s --help-full
 """
 
     parser = argparse.ArgumentParser(
-        description="🚀 Ultra-Fast TTS - Georgian, Russian, English generation",
+        description="🚀 Ultra-Fast TTS - Georgian, Russian, English, French generation",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=epilog,
     )
@@ -426,7 +426,7 @@ For comprehensive help with examples: %(prog)s --help-full
         "--lang",
         default=defs["lang"],
         choices=list(VOICE_MAP),
-        help="Language: ka=Georgian female, ka-m=Georgian male, ru=Russian, en=English (UK), en-US=English (US)",
+        help="Language: ka=Georgian female, ka-m=Georgian male, ru=Russian, en=English (UK), en-US=English (US), fr=French",
     )
     parser.add_argument(
         "-c",
@@ -842,7 +842,7 @@ For comprehensive help with examples: %(prog)s --help-full
             optimal["method"] = "smart"
 
         lang_names = {"ka": "Georgian", "ka-m": "Georgian (male)", "ru": "Russian",
-                      "en": "English", "en-US": "English (US)"}
+                      "en": "English", "en-US": "English (US)", "fr": "French"}
         lang_name = lang_names.get(args.lang, "Unknown")
         flag = LANG_FLAG.get(args.lang, "🔊")
         word_count = len(text.split())

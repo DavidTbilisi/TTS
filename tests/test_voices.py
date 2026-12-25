@@ -14,7 +14,7 @@ class TestCatalog:
         assert len(voices.all_voices()) > 0
 
     def test_voices_for_lang_filters(self):
-        for code in ("ka", "ru", "en"):
+        for code in ("ka", "ru", "en", "fr"):
             results = voices.voices_for_lang(code)
             assert results, f"no voices for {code!r}"
             assert all(v.lang == code for v in results)
@@ -51,6 +51,15 @@ class TestCatalog:
 
 
 class TestListVoicesCLI:
+    def test_list_french_voices(self, capsys):
+        with patch("sys.argv", ["TTS_ka", "--list-voices", "--lang", "fr"]):
+            from TTS_ka.main import main
+            main()
+        output = capsys.readouterr().out
+        assert "fr-FR-HenriNeural" in output
+        assert "fr-FR-DeniseNeural" in output
+        assert "en-GB-HollieNeural" not in output
+
     def test_list_voices_prints_all(self, capsys):
         with patch("sys.argv", ["TTS_ka", "--list-voices"]):
             from TTS_ka.main import main

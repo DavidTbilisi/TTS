@@ -14,6 +14,7 @@ def show_simple_help():
     print("  ru     - Russian")
     print("  en     - English (UK)")
     print("  en-US  - English (US)")
+    print("  fr     - French (Henri)")
     print()
 
     print("QUICK START EXAMPLES (auto-optimization is ON by default):")
@@ -107,7 +108,7 @@ def show_troubleshooting():
     print()
 
     print("Language errors:")
-    print("  -> Use only: ka, ka-m, ru, en, en-US")
+    print("  -> Use only: ka, ka-m, ru, en, en-US, fr")
     print("  -> Check text encoding (UTF-8)")
     print("  -> Try simple ASCII text first")
     print()

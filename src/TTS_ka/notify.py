@@ -19,7 +19,7 @@ from typing import Optional
 
 # Measured edge-tts speaking speed at +0% rate, pauses included (words/minute).
 # Georgian and Russian words are long, so a single WPM would be ~40% off.
-SPEECH_WPM = {"en": 180, "en-US": 180, "ru": 130, "ka": 115, "ka-m": 115}
+SPEECH_WPM = {"en": 180, "en-US": 180, "ru": 130, "ka": 115, "ka-m": 115, "fr": 170}
 DEFAULT_SPEECH_WPM = 150
 
 _RATE_RE = re.compile(r"^([+-]\d+)%$")

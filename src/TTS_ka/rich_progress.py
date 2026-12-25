@@ -15,7 +15,8 @@ from rich.progress import (
     TimeRemainingColumn,
 )
 
-LANG_FLAG: dict[str, str] = {"ka": "🇬🇪", "ka-m": "🇬🇪", "ru": "🇷🇺", "en": "🇬🇧", "en-US": "🇺🇸"}
+LANG_FLAG: dict[str, str] = {"ka": "🇬🇪", "ka-m": "🇬🇪", "ru": "🇷🇺", "en": "🇬🇧", "en-US": "🇺🇸",
+                             "fr": "🇫🇷"}
 
 # Shared console — always writes to stderr so JSON stdout stays clean.
 console = Console(stderr=True)
