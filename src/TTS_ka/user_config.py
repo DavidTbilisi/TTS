@@ -18,7 +18,7 @@ def merge_hotkey_bindings(
 ) -> dict[str, str]:
     """Merge optional ``cfg["hotkeys"]`` onto *defaults* (pynput combo string -> ``--lang``).
 
-    Values must be one of ``ka``, ``ka-m``, ``ru``, ``en``. JSON ``null`` removes that combo
+    Values must be one of ``ka``, ``ka-m``, ``ru``, ``en``, ``en-US``, ``fr``. JSON ``null`` removes that combo
     from the effective map (including overriding a default).
     """
     merged = dict(defaults)

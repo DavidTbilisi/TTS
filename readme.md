@@ -1,6 +1,6 @@
 # TTS_ka 🚀 Ultra-Fast Text-to-Speech
 
-**CLI + GUI + REST + MCP** text-to-speech for **Georgian (🇬🇪 ka, ka-m)**, **Russian (🇷🇺 ru)**, and **English (🇬🇧 en, 🇺🇸 en-US)** — built on Microsoft Edge neural voices. Smart chunking, parallel synthesis, streaming playback, ID3 + chapter tagging, SRT/VTT subtitles, document readers (PDF / EPUB / DOCX / HTML / Markdown), and an **AI-friendly `--live` stdin mode + MCP server** so an LLM can speak while it generates.
+**CLI + GUI + REST + MCP** text-to-speech for **Georgian (🇬🇪 ka, ka-m)**, **Russian (🇷🇺 ru)**, **English (🇬🇧 en, 🇺🇸 en-US)**, and **French (🇫🇷 fr)** — built on Microsoft Edge neural voices. Smart chunking, parallel synthesis, streaming playback, ID3 + chapter tagging, SRT/VTT subtitles, document readers (PDF / EPUB / DOCX / HTML / Markdown), and an **AI-friendly `--live` stdin mode + MCP server** so an LLM can speak while it generates.
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -164,6 +164,7 @@ Built-in defaults via `--lang`:
 | `ru` | `ru-RU-SvetlanaNeural` | Russian, female |
 | `en` | `en-US-AvaNeural` | American English, female |
 | `en-US` | `en-US-SteffanNeural` | American English, male |
+| `fr` | `fr-FR-HenriNeural` | French, male (female: `--voice fr-FR-DeniseNeural`) |
 
 Override per-call with `--voice`. When `--voice` is given, `--lang` is inferred from the voice locale — pass both only if you want the parser to validate they agree (it errors on mismatch):
 
@@ -393,7 +394,7 @@ tts-ka-hotkeys    # background hotkey listener (Windows, [hotkeys] extra)
 
 | Flag | Description |
 |------|-------------|
-| `-l`, `--lang {ka,ka-m,ru,en,en-US}` | Voice language |
+| `-l`, `--lang {ka,ka-m,ru,en,en-US,fr}` | Voice language |
 | `--voice ID` | Specific voice (overrides default for `--lang`) |
 | `-o`, `--output PATH` | Output MP3 path (default `data.mp3`); refuses overwrite without `--force` |
 | `--force` | Overwrite an existing output file |
@@ -445,7 +446,7 @@ tts-ka-hotkeys    # background hotkey listener (Windows, [hotkeys] extra)
 | Flag | Purpose |
 |------|--------|
 | `-V`, `--version` | Print version, Python, platform, distribution metadata |
-| `--doctor`, `--check-deps` | Print ffmpeg + player + Python dep status; exit 1 if critical deps missing |
+| `--doctor`, `--check-deps` | Print ffmpeg + player + Python dep status and synthesize one test word; exit 1 if critical deps are missing or the speech service rejects the request |
 | `--list-voices` | Print voice catalog (filterable with `--lang`) |
 | `--preview-voice ID` | Play a short sample with that voice, then exit |
 | `--help-full`, `-H` | Comprehensive help screen |

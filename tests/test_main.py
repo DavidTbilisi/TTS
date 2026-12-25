@@ -274,7 +274,7 @@ class TestMain:
         def terminated_during_run(coro):
             if hasattr(coro, "close"):
                 coro.close()
-            os.kill(os.getpid(), signal.SIGTERM)
+            signal.raise_signal(signal.SIGTERM)
 
         with patch('sys.argv', ['TTS_ka', 'hi', '--lang', 'en', '--no-play']):
             with patch('asyncio.run', side_effect=terminated_during_run), \
@@ -303,7 +303,7 @@ class TestMain:
         def terminated_during_run(coro):
             if hasattr(coro, "close"):
                 coro.close()
-            os.kill(os.getpid(), signal.SIGTERM)
+            signal.raise_signal(signal.SIGTERM)
 
         with patch('sys.argv', ['TTS_ka', '--live', '--lang', 'en']):
             with patch('asyncio.run', side_effect=terminated_during_run), \

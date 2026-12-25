@@ -52,7 +52,11 @@ class MpvIpcError(RuntimeError):
     """mpv could not be started, reached, or did not accept a command."""
 
 
-def kill_process_group(proc: Any, sig: int = signal.SIGKILL) -> None:
+# Windows has no SIGKILL; a bare ``signal.SIGKILL`` default breaks ``import TTS_ka`` there.
+_SIGKILL: Optional[int] = getattr(signal, "SIGKILL", None)
+
+
+def kill_process_group(proc: Any, sig: Optional[int] = _SIGKILL) -> None:
     """Send *sig* to *proc*'s process group, so a flatpak mpv dies with its ``bwrap``.
 
     *proc* must have been started with ``start_new_session=True`` (its PID is then
@@ -67,7 +71,7 @@ def kill_process_group(proc: Any, sig: int = signal.SIGKILL) -> None:
         except (ProcessLookupError, PermissionError):
             pass
     try:
-        if sig == getattr(signal, "SIGKILL", None):
+        if sig == _SIGKILL:
             proc.kill()
         else:
             proc.terminate()

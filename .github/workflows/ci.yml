@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     # Tests take ~10 s; fail fast instead of GitHub's 6 h default if a step stalls.
     timeout-minutes: 10
     # No ffmpeg install: the non-slow tests mock every ffmpeg/pydub call, and
@@ -30,6 +30,11 @@ jobs:
           # reader / metadata tests run instead of being import-skipped.
           - python-version: "3.12"
             extras: "test,study,mcp,server,readers,metadata"
+          # Windows: importing TTS_ka once crashed there on a POSIX-only signal
+          # name, which no Ubuntu leg can catch.
+          - python-version: "3.12"
+            extras: "test,study,mcp,server,readers,metadata"
+            os: windows-latest
 
     steps:
       - uses: actions/checkout@v5
@@ -42,7 +47,7 @@ jobs:
           cache-dependency-path: pyproject.toml
 
       - name: Install package and test deps
-        run: pip install -U pip && pip install -e ".[${{ matrix.extras }}]"
+        run: python -m pip install -U pip && python -m pip install -e ".[${{ matrix.extras }}]"
 
       - name: Run tests (exclude slow)
         run: pytest -m "not slow"

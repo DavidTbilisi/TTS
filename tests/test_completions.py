@@ -11,6 +11,15 @@ import pytest
 from TTS_ka import completion
 
 
+def _working_bash() -> str | None:
+    """Path of a bash that runs; Windows may only have the WSL stub, which fails."""
+    path = shutil.which("bash")
+    if path is None:
+        return None
+    probe = subprocess.run([path, "-c", "exit 0"], capture_output=True, timeout=30)
+    return path if probe.returncode == 0 else None
+
+
 class TestBashCompletion:
     def test_contains_compgen_and_complete_directive(self):
         out = completion.bash_completion()
@@ -19,7 +28,7 @@ class TestBashCompletion:
 
     def test_lang_choices_present(self):
         out = completion.bash_completion()
-        assert 'compgen -W "ka ka-m ru en en-US"' in out
+        assert 'compgen -W "ka ka-m ru en en-US fr"' in out
 
     @pytest.mark.parametrize("shell", ["bash", "zsh", "fish"])
     def test_registers_both_command_spellings(self, shell):
@@ -34,12 +43,14 @@ class TestBashCompletion:
         assert "en-US-JennyNeural" in out
         assert "ka-GE-EkaNeural" in out
 
-    @pytest.mark.skipif(shutil.which("bash") is None, reason="bash not available")
     def test_bash_n_lint_passes(self):
         """`bash -n` (no-execute syntax check) accepts the generated script."""
+        bash = _working_bash()
+        if bash is None:
+            pytest.skip("no working bash")
         script = completion.bash_completion()
         result = subprocess.run(
-            ["bash", "-n", "-c", script],
+            [bash, "-n", "-c", script],
             capture_output=True,
             text=True,
         )
@@ -70,7 +81,7 @@ class TestFishCompletion:
 
     def test_lang_choices_present(self):
         out = completion.fish_completion()
-        assert "-xa 'ka ka-m ru en en-US'" in out
+        assert "-xa 'ka ka-m ru en en-US fr'" in out
 
     def test_voice_ids_present(self):
         out = completion.fish_completion()

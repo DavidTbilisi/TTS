@@ -5,10 +5,13 @@ from __future__ import annotations
 import os
 from unittest.mock import patch
 
+import pytest
+
 from TTS_ka.deps import (
     DepRow,
     check_clipboard,
     check_ffmpeg,
+    check_speech_service,
     format_dep_report,
     run_dependency_check,
 )
@@ -17,6 +20,50 @@ from TTS_ka.deps import (
 def _which(*present: str):
     """shutil.which stub: only *present* executables resolve."""
     return lambda cmd: f"/usr/bin/{cmd}" if cmd in present else None
+
+
+@pytest.fixture(autouse=True)
+def _no_network_probe():
+    """Keep the live synthesis probe out of unit tests."""
+    row = DepRow("speech service", True, "test synthesis ok")
+    with patch("TTS_ka.deps.check_speech_service", return_value=row):
+        yield
+
+
+class TestCheckSpeechService:
+    """--doctor must fail when edge-tts imports but the service rejects it."""
+
+    @staticmethod
+    def _doctor(chunks, error=None) -> int:
+        class FakeCommunicate:
+            def __init__(self, *args, **kwargs) -> None:
+                pass
+
+            async def stream(self):
+                for chunk in chunks:
+                    yield chunk
+                if error:
+                    raise error
+
+        good = [DepRow(n, True, "ok") for n in ("edge-tts", "pydub", "ffmpeg")]
+        with patch("edge_tts.Communicate", FakeCommunicate), \
+             patch("TTS_ka.deps.check_speech_service", check_speech_service), \
+             patch("TTS_ka.deps.collect_dep_rows", return_value=good):
+            return run_dependency_check()
+
+    def test_rejected_request_fails_without_leaking_url(self, capsys) -> None:
+        error = RuntimeError("403, message='Invalid response status', url='wss://x?token=T'")
+        assert self._doctor([], error) == 1
+        out = capsys.readouterr().out
+        assert "403" in out and "token=T" not in out
+        assert "All set" not in out
+
+    def test_no_audio_fails(self) -> None:
+        assert self._doctor([{"type": "WordBoundary"}]) == 1
+
+    def test_audio_passes(self, capsys) -> None:
+        assert self._doctor([{"type": "audio", "data": b"x"}]) == 0
+        assert "All set" in capsys.readouterr().out
 
 
 def test_format_dep_report_smoke() -> None:

@@ -1077,7 +1077,7 @@ class TTSSpeakApp:
         ttk.Label(frm, text=f"Version {dist_ver}").grid(row=1, column=0, sticky=tk.W, pady=(2, 0))
         ttk.Label(
             frm,
-            text="Ultra-fast TTS for Georgian, Russian, and English (edge-tts).",
+            text="Ultra-fast TTS for Georgian, Russian, English, and French (edge-tts).",
             wraplength=520,
             justify=tk.LEFT,
         ).grid(row=2, column=0, sticky=tk.W, pady=(10, 0))

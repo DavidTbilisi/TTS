@@ -35,7 +35,7 @@ class TestVoiceMap:
         assert "AvaNeural" in VOICE_MAP["en"]
 
     def test_voice_map_invalid_language_returns_none(self):
-        assert VOICE_MAP.get("fr") is None
+        assert VOICE_MAP.get("xx") is None
 
 
 
