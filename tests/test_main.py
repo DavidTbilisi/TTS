@@ -1,5 +1,6 @@
 """Tests for main module CLI functionality."""
 
+import io
 import json
 import pytest
 import sys
@@ -793,14 +794,14 @@ class TestExitCodes:
         assert _looks_like_missing_file(text) is True
 
     def test_piped_filename_is_spoken_not_checked(self):
-        stdin = MagicMock(isatty=lambda: False, read=lambda: "notes.txt")
+        stdin = io.StringIO("notes.txt")
         with patch('TTS_ka.main.fast_generate_audio', new=AsyncMock(return_value=True)) as mgen, \
              patch('TTS_ka.main.get_optimal_settings', return_value=_DIRECT):
             assert _run_main(['--no-play'], stdin=stdin) == 0
         assert mgen.call_args.args[0] == "notes.txt"
 
     def test_empty_piped_stdin_exits_2(self, capsys):
-        stdin = MagicMock(isatty=lambda: False, read=lambda: "  \n")
+        stdin = io.StringIO("  \n")
         assert _run_main([], stdin=stdin) == 2
         captured = capsys.readouterr()
         assert "No text provided on stdin" in captured.err

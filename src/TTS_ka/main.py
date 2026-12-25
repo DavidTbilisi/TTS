@@ -14,6 +14,7 @@ import time
 from typing import Any, Callable, Dict, Optional
 
 from .rich_progress import LANG_FLAG, cprint as _cprint, use_utf8_output
+from .readers.plain import decode_text
 
 
 def _warn_no_player(file_path: str) -> None:
@@ -756,7 +757,9 @@ For comprehensive help with examples: %(prog)s --help-full
     from_stdin = args.text == "-" or (not args.text and not sys.stdin.isatty())
     if from_stdin:
         try:
-            args.text = sys.stdin.read()
+            # Not sys.stdin.read(): Windows would decode a pipe as cp1252.
+            raw = getattr(sys.stdin, "buffer", None)
+            args.text = decode_text(raw.read()) if raw is not None else sys.stdin.read()
         except (OSError, ValueError):
             args.text = ""
 
