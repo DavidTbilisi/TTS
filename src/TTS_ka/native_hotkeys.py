@@ -32,6 +32,7 @@ import sys
 import threading
 from typing import Any, Callable, Dict, Mapping, Optional
 
+from .rich_progress import use_utf8_output
 from .user_config import load_user_config, merge_hotkey_bindings
 
 # combo string -> --lang value (must match CLI)
@@ -173,6 +174,7 @@ def print_hotkey_help(cfg: Mapping[str, Any] | None = None) -> None:
 
 
 def main() -> None:
+    use_utf8_output()
     if sys.platform != "win32":
         print("Native hotkeys are only supported on Windows.", file=sys.stderr)
         sys.exit(1)

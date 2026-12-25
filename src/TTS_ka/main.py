@@ -13,7 +13,7 @@ import sys
 import time
 from typing import Any, Callable, Dict, Optional
 
-from .rich_progress import LANG_FLAG, cprint as _cprint
+from .rich_progress import LANG_FLAG, cprint as _cprint, use_utf8_output
 
 
 def _warn_no_player(file_path: str) -> None:
@@ -366,6 +366,7 @@ def _interrupt_exit_code(exc: KeyboardInterrupt) -> int:
 
 
 def main() -> None:
+    use_utf8_output()
     if _maybe_serve(sys.argv[1:]):
         return
     _install_sigterm_handler()

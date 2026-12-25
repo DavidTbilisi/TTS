@@ -86,6 +86,7 @@ def _silence_windows_real_media_players():
             if head in (
                 "where.exe", "where", "which", "which.exe",
                 "bash", "bash.exe",  # needed by completion-script syntax-check tests
+                os.path.basename(sys.executable).lower(),  # CLI subprocess tests
             ):
                 return _real_popen(*args, **kwargs)
         mock_proc = MagicMock()
