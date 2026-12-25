@@ -1,5 +1,6 @@
 """Progress display and styled stderr output using the rich library."""
 
+import sys
 import time
 from dataclasses import dataclass
 
@@ -20,6 +21,18 @@ LANG_FLAG: dict[str, str] = {"ka": "🇬🇪", "ka-m": "🇬🇪", "ru": "🇷�
 
 # Shared console — always writes to stderr so JSON stdout stays clean.
 console = Console(stderr=True)
+
+
+def use_utf8_output() -> None:
+    """Make stdout / stderr accept emoji and Georgian text; call first in every ``main()``.
+
+    When output is piped or redirected, Windows gives Python a legacy code page
+    (cp1252) and printing "⚡" raises UnicodeEncodeError, which ended the run
+    after the MP3 was written but before it was played.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def cprint(msg: str) -> None:

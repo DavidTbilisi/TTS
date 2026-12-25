@@ -22,6 +22,7 @@ from .fast_audio import (
     generation_failed,
     play_audio,
 )
+from .rich_progress import use_utf8_output
 from .streaming_player import any_streaming_player_running, stop_all_streaming_players
 from .ultra_fast import (
     OPTIMAL_WORKERS,
@@ -1462,6 +1463,7 @@ class TTSSpeakApp:
 
 
 def main() -> None:
+    use_utf8_output()
     try:
         import tkinter as tk
     except ImportError:

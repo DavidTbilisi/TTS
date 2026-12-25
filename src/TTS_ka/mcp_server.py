@@ -38,6 +38,7 @@ from .fast_audio import fast_generate_audio, generation_failed, play_audio
 from .live_stream import SentenceBuffer
 from .not_reading import replace_not_readable
 from .prosody import ProsodyOpts, parse_pitch, parse_rate, parse_volume
+from .rich_progress import use_utf8_output
 from .streaming_player import PlayerDetector, StreamingAudioPlayer, stop_all_streaming_players
 from .user_config import argparse_defaults_from_config, load_user_config
 from . import voices as _voices
@@ -640,6 +641,7 @@ def main() -> None:
     the buffer at shutdown would flush *after* fd 1 is restored and land on
     the wire. Line buffering flushes each print while fd 1 is still diverted.
     """
+    use_utf8_output()
     sys.stdout.reconfigure(line_buffering=True)
     try:
         build_server().run("stdio")

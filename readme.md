@@ -565,6 +565,8 @@ python -m TTS_ka your-text --lang en --parallel 2
 
 **`FFmpeg not found`** — install ffmpeg and ensure it is on `PATH`. Verify with `ffmpeg -version`. On Windows, [download](https://ffmpeg.org/download.html) and add the `bin\` folder to PATH. On macOS, `brew install ffmpeg`. On Debian/Ubuntu, `sudo apt install ffmpeg`.
 
+**Piped Georgian or Russian arrives as `?` (Windows PowerShell 5.1)** — PowerShell itself replaces the letters before TTS_ka sees them. Run `$OutputEncoding = [Text.UTF8Encoding]::new($false)` first (or add it to your `$PROFILE`), or pass the file name instead: `tts-ka notes.txt -l ka`.
+
 **Empty clipboard** — copy text first, then re-run with `cb` / `clipboard`. On Linux the reader uses `wl-paste` (Wayland), then `xclip` / `xsel`, before tkinter; elsewhere tkinter first, then PowerShell `Get-Clipboard` on Windows or `pbpaste` on macOS. `tts-ka --doctor` shows which helper was found.
 
 **`--stream` does nothing visible** — no player was detected. Install `mpv` (recommended; Linux: `apt install mpv`, macOS: `brew install mpv`) or VLC (Windows: from videolan.org).
