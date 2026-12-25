@@ -2,11 +2,37 @@
 
 from __future__ import annotations
 
+import time
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from TTS_ka.gui import _gui_output_path
+
+
+@pytest.fixture(autouse=True)
+def _retry_tcl_startup(monkeypatch):
+    """Retry ``Tk()`` when Tcl briefly cannot read its own ``init.tcl``.
+
+    Seen on GitHub's Windows runners between two windows that open fine. Any
+    other TclError (no display, a real GUI bug) is raised straight away.
+    """
+    try:
+        import tkinter as tk
+    except ImportError:
+        return
+    real_init = tk.Tk.__init__
+
+    def init(self, *args, **kwargs):
+        for attempts_left in (2, 1, 0):
+            try:
+                return real_init(self, *args, **kwargs)
+            except tk.TclError as exc:
+                if "init.tcl" not in str(exc) or not attempts_left:
+                    raise
+                time.sleep(0.2)
+
+    monkeypatch.setattr(tk.Tk, "__init__", init)
 
 
 def test_gui_output_path_name() -> None:
