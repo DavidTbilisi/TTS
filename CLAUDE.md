@@ -76,7 +76,7 @@ Environment variables (see `readme.md`):
 | `voices.py` / `prosody.py` | Voice catalog (`--list-voices`, `--voice`); `--rate/--pitch/--volume` parsing |
 | `metadata.py` / `subtitles.py` | ID3 tags + chapters (`[metadata]`); SRT/VTT from edge-tts WordBoundary events |
 | `user_config.py` | JSON config loading, CLI defaults, `LANG_CODES` |
-| `deps.py` | `--doctor` checks; shared `MissingExtraError` for optional extras |
+| `deps.py` | `--doctor` checks, incl. a live one-word synthesis (`check_speech_service`; stubbed in tests, not run by the GUI); shared `MissingExtraError` for optional extras |
 | `rich_progress.py` | rich progress bar + `cprint` (stderr, so `--json` stdout stays clean) |
 | `completion.py` / `simple_help.py` | `--print-completion` scripts; `--help-full` text |
 | `native_hotkeys.py` / `windows_shell.py` | pynput global hotkeys (`[hotkeys]`); Explorer context-menu installer wrapper |

@@ -10,6 +10,8 @@ import sys
 from dataclasses import dataclass
 from typing import List, Optional
 
+from .constants import VOICE_MAP
+
 
 class MissingExtraError(RuntimeError):
     """An optional dependency (installed via a ``TTS_ka[extra]``) is missing."""
@@ -82,6 +84,34 @@ def check_ffmpeg() -> DepRow:
         return DepRow("ffmpeg", True, first.strip())
     except (OSError, subprocess.TimeoutExpired) as exc:
         return DepRow("ffmpeg", False, str(exc))
+
+
+def check_speech_service(timeout: float = 15.0) -> DepRow:
+    """Synthesize one word: an importable edge-tts can still be rejected (403)."""
+    import asyncio
+
+    async def probe() -> bool:
+        from edge_tts import Communicate
+
+        # Read to the end: leaving early strands the open connection.
+        got_audio = False
+        async for chunk in Communicate("ok", VOICE_MAP["en"]).stream():
+            got_audio |= chunk.get("type") == "audio" and bool(chunk.get("data"))
+        return got_audio
+
+    try:
+        if asyncio.run(asyncio.wait_for(probe(), timeout)):
+            return DepRow("speech service", True, "test synthesis ok")
+        detail = "connected, but no audio returned"
+    except Exception as exc:  # noqa: BLE001 - any failure means no speech
+        # The handshake error embeds a token-bearing URL; keep it out of reports.
+        detail = (str(exc).split(", url=")[0] or type(exc).__name__)[:160]
+    return DepRow(
+        "speech service",
+        False,
+        detail,
+        fix="check your internet connection, then: pip install -U edge-tts",
+    )
 
 
 def check_streaming_player() -> DepRow:
@@ -187,6 +217,7 @@ def collect_dep_rows() -> List[DepRow]:
     return rows
 
 
+_CRITICAL_NAMES = ("edge-tts", "pydub", "ffmpeg", "speech service")
 _OPTIONAL_NAMES = frozenset({"soundfile", "streaming player", "clipboard", "pdf reader",
                              "chunk cache"})
 
@@ -211,8 +242,7 @@ def format_dep_report(rows: Optional[List[DepRow]] = None) -> str:
     lines.append("streaming player: needed only for --stream (live playback while generating).")
     lines.append("clipboard: needed only for `tts-ka cb` (speak what you copied).")
     lines.append("pdf reader: needed only for PDF input.")
-    critical = ("edge-tts", "pydub", "ffmpeg")
-    if all(r.ok for r in rows if r.name in critical):
+    if all(r.ok for r in rows if r.name in _CRITICAL_NAMES):
         lines.append("")
         lines.append('All set — try: tts-ka "Hello world" -l en')
     return "\n".join(lines)
@@ -221,9 +251,9 @@ def format_dep_report(rows: Optional[List[DepRow]] = None) -> str:
 def run_dependency_check() -> int:
     """Print report to stdout; return 0 if critical deps OK, else 1."""
     rows = collect_dep_rows()
+    rows.append(check_speech_service())
     print(format_dep_report(rows))
-    critical = ("edge-tts", "pydub", "ffmpeg")
-    bad = [r for r in rows if r.name in critical and not r.ok]
+    bad = [r for r in rows if r.name in _CRITICAL_NAMES and not r.ok]
     if bad:
         print("Fix the items marked [!!] above, then run again.", file=sys.stderr)
         return 1

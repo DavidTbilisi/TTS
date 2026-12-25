@@ -445,7 +445,7 @@ tts-ka-hotkeys    # background hotkey listener (Windows, [hotkeys] extra)
 | Flag | Purpose |
 |------|--------|
 | `-V`, `--version` | Print version, Python, platform, distribution metadata |
-| `--doctor`, `--check-deps` | Print ffmpeg + player + Python dep status; exit 1 if critical deps missing |
+| `--doctor`, `--check-deps` | Print ffmpeg + player + Python dep status and synthesize one test word; exit 1 if critical deps are missing or the speech service rejects the request |
 | `--list-voices` | Print voice catalog (filterable with `--lang`) |
 | `--preview-voice ID` | Play a short sample with that voice, then exit |
 | `--help-full`, `-H` | Comprehensive help screen |
