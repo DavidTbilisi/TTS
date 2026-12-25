@@ -812,15 +812,15 @@ class TestStreamRobustness:
             await _call(server, "stream_close", session_id=sid)
 
     async def test_new_append_postpones_idle_flush(self, monkeypatch):
-        monkeypatch.setattr(_mcp, "MCP_IDLE_FLUSH_MS", 60)
+        monkeypatch.setattr(_mcp, "MCP_IDLE_FLUSH_MS", 300)  # well above the 15.6 ms Windows timer tick
         sessions = {}
         server = build_server(sessions=sessions)
         with patch("TTS_ka.mcp_server.fast_generate_audio", side_effect=_write_one_byte):
             sid, sess = await _open(server, sessions)
             await _call(server, "stream_append", session_id=sid, text="and then")
-            await asyncio.sleep(0.03)
+            await asyncio.sleep(0.15)
             await _call(server, "stream_append", session_id=sid, text=" we left.")
-            await asyncio.sleep(0.1)
+            await asyncio.sleep(0.5)
             await asyncio.gather(*sess._tasks)
             assert sess._queued == 1                # one sentence, not a fragment + rest
             await _call(server, "stream_close", session_id=sid)

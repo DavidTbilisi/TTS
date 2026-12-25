@@ -427,7 +427,8 @@ class TestStreamingAudioPlayer:
 
         on_path = {"vlc", "ffplay"}
         with patch('TTS_ka.streaming_player.shutil.which',
-                   side_effect=lambda name: f"/usr/bin/{name}" if name in on_path else None):
+                   side_effect=lambda name: f"/usr/bin/{name}" if name in on_path else None), \
+             patch('TTS_ka.streaming_player.os.path.exists', return_value=False):
             assert PlayerDetector.find() == "vlc"
             assert PlayerDetector.find(preferred="ffplay") == "ffplay"
             # Unavailable preferred player falls through to the default order.
@@ -1195,6 +1196,7 @@ class TestPlayerSelection:
             player._playback_worker_unix()
         mfind.assert_called_once_with(preferred="ffplay")
 
+    @pytest.mark.skipif(os.name != "posix", reason="mpv IPC needs Unix sockets")
     def test_mpv_uses_ipc_when_supported(self, monkeypatch):
         monkeypatch.setenv("TTS_KA_MPV_IPC", "1")
         from TTS_ka.streaming_player import PlayerDetector

@@ -5,11 +5,12 @@ from __future__ import annotations
 import os
 import signal
 import sys
-import termios
 import time
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
+termios = pytest.importorskip("termios", reason="POSIX terminal")
 
 from TTS_ka.stream_keys import NOT_CONTROLLABLE, KeyControls
 
